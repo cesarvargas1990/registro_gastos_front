@@ -3,6 +3,7 @@ import axios from 'axios';
 import { API_BASE } from './utils/api';
 import { FaBullseye, FaChartLine, FaCoins, FaHourglassHalf, FaPiggyBank } from 'react-icons/fa';
 import { formatCurrency } from './utils/format';
+import GastoDiario from './components/flujoCaja/GastoDiario.jsx';
 import {
   calcularIndicadores,
   totalDineroEntra,
@@ -369,6 +370,8 @@ export default function FlujoCaja() {
           })}
         </div>
       </section>
+
+      <GastoDiario className={cardClass} />
 
       <TablaFilas
         titulo="Dinero entra"
