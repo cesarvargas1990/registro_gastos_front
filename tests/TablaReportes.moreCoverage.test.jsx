@@ -35,12 +35,19 @@ jest.mock('../src/GastosForm.jsx', () => ({
   ),
 }));
 
+// El reporte filtra por defecto el mes actual: las fechas de prueba deben caer en el.
+const delMes = (dia) => {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+  return `${hoy.getFullYear()}-${mes}-${String(dia).padStart(2, '0')}`;
+};
+
 const getData = () => [
   {
     id: 1,
     descripcion: 'Ingreso A',
     valor: 500,
-    fecha: '2026-01-01',
+    fecha: delMes(1),
     nombre_categoria: 'Ingreso',
     nombre_tipo_movimiento: 'Ingresos',
     categoria_id: 1,
@@ -51,7 +58,7 @@ const getData = () => [
     id: 2,
     descripcion: 'Gasto B',
     valor: 500,
-    fecha: '2026-03-15',
+    fecha: delMes(15),
     nombre_categoria: 'Gasto',
     nombre_tipo_movimiento: 'Alimentación',
     categoria_id: 2,
@@ -65,7 +72,7 @@ const getPaginatedData = () =>
     id: index + 1,
     descripcion: `Movimiento ${index + 1}`,
     valor: index + 100,
-    fecha: '2026-01-01',
+    fecha: delMes(1),
     nombre_categoria: 'Ingreso',
     nombre_tipo_movimiento: 'Ingresos',
     categoria_id: 1,
@@ -100,8 +107,8 @@ describe('TablaReportes more coverage', () => {
     expect(screen.getAllByText('Alimentación').length).toBeGreaterThan(0);
 
     const dateInputs = document.querySelectorAll('input[type="date"]');
-    fireEvent.change(dateInputs[0], { target: { value: '2026-03-01' } });
-    fireEvent.change(dateInputs[1], { target: { value: '2026-03-31' } });
+    fireEvent.change(dateInputs[0], { target: { value: delMes(10) } });
+    fireEvent.change(dateInputs[1], { target: { value: delMes(28) } });
 
     await waitFor(() => {
       expect(screen.queryByText('Ingreso A')).not.toBeInTheDocument();
@@ -109,6 +116,8 @@ describe('TablaReportes more coverage', () => {
     });
 
     const idHeader = screen.getByText(/id/i);
+    fireEvent.click(idHeader);
+    expect(screen.getByText(/id ↑/i)).toBeInTheDocument();
     fireEvent.click(idHeader);
     expect(screen.getByText(/id ↓/i)).toBeInTheDocument();
 
@@ -237,7 +246,7 @@ describe('TablaReportes more coverage', () => {
           id: 1,
           descripcion: 'Pagos varios',
           valor: '112000.00',
-          fecha: '2026-05-16',
+          fecha: delMes(16),
           nombre_categoria: 'Gasto',
           categoria_id: 2,
           fecha_final_pago: null,
@@ -246,7 +255,7 @@ describe('TablaReportes more coverage', () => {
           id: 2,
           descripcion: 'pago carro',
           valor: '12144.00',
-          fecha: '2026-05-08',
+          fecha: delMes(8),
           nombre_categoria: 'Gasto',
           categoria_id: 2,
           fecha_final_pago: null,
@@ -255,7 +264,7 @@ describe('TablaReportes more coverage', () => {
           id: 3,
           descripcion: 'Pagos',
           valor: '141010.00',
-          fecha: '2026-05-18',
+          fecha: delMes(18),
           nombre_categoria: 'Gasto',
           categoria_id: 2,
           fecha_final_pago: null,

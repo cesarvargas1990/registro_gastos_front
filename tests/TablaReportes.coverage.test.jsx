@@ -1,12 +1,19 @@
 import React from 'react';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import TablaReportes from '../src/TablaReportes.jsx';
+// El reporte filtra por defecto el mes actual: las fechas de prueba deben caer en el.
+const delMes = (dia) => {
+  const hoy = new Date();
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+  return `${hoy.getFullYear()}-${mes}-${String(dia).padStart(2, '0')}`;
+};
+
 let mockData = [
   {
     id: 1,
     descripcion: 'Test Desc',
     valor: 1234567,
-    fecha: '2026-01-01',
+    fecha: delMes(1),
     nombre_categoria: 'Ingreso',
     categoria_id: 1,
     fecha_final_pago: '2026-01-10',
@@ -15,7 +22,7 @@ let mockData = [
     id: 2,
     descripcion: 'Otro Desc',
     valor: 7654321,
-    fecha: '2026-02-01',
+    fecha: delMes(2),
     nombre_categoria: 'Gasto',
     categoria_id: 2,
     fecha_final_pago: '2026-02-10',
