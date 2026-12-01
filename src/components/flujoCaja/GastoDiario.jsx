@@ -26,16 +26,27 @@ const cargarMovimientos = async (rango) => {
 
 export default function GastoDiario({ className = '', fecha }) {
   const [hoy] = useState(() => fecha || new Date());
-  const anio = hoy.getFullYear();
-  const mes = hoy.getMonth() + 1;
+  const anioActual = hoy.getFullYear();
+  const mesActual = hoy.getMonth() + 1;
+  const [vista, setVista] = useState({ anio: anioActual, mes: mesActual });
+  const { anio, mes } = vista;
   const nombreMes = MESES[mes - 1];
+  const esMesActual = anio === anioActual && mes === mesActual;
 
   const [dias, setDias] = useState(null);
   const [error, setError] = useState('');
   const [seleccionado, setSeleccionado] = useState(null);
 
+  const irAMes = (delta) => {
+    const indice = vista.anio * 12 + (vista.mes - 1) + delta;
+    setVista({ anio: Math.floor(indice / 12), mes: (indice % 12) + 1 });
+  };
+
   useEffect(() => {
     let activo = true;
+    setDias(null);
+    setError('');
+    setSeleccionado(null);
     cargarMovimientos(rangoDelMes(anio, mes))
       .then((movimientos) => {
         if (activo) setDias(calcularGastoDiario(movimientos, anio, mes));
@@ -53,9 +64,39 @@ export default function GastoDiario({ className = '', fecha }) {
 
   return (
     <section className={className} aria-labelledby="gasto-diario-titulo">
-      <h3 id="gasto-diario-titulo" className="text-lg font-black text-[#061640]">
-        Gasto día a día · {nombreMes} {anio}
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="gasto-diario-titulo" className="text-lg font-black text-[#061640]">
+          Gasto día a día · {nombreMes} {anio}
+        </h3>
+        <nav aria-label="Cambiar de mes" className="flex items-center gap-1.5">
+          {!esMesActual && (
+            <button
+              type="button"
+              onClick={() => setVista({ anio: anioActual, mes: mesActual })}
+              className="h-9 rounded-lg bg-teal-50 px-3 text-sm font-bold text-teal-700 transition hover:bg-teal-100"
+            >
+              Mes actual
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="Mes anterior"
+            onClick={() => irAMes(-1)}
+            className="h-9 w-9 rounded-lg border border-slate-200 text-lg font-bold text-slate-600 transition hover:bg-slate-50"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            aria-label="Mes siguiente"
+            disabled={esMesActual}
+            onClick={() => irAMes(1)}
+            className="h-9 w-9 rounded-lg border border-slate-200 text-lg font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            ›
+          </button>
+        </nav>
+      </div>
       <p className="mt-1 text-sm font-medium text-slate-400">
         Toca un punto para ver en qué se gastó ese día.
       </p>
@@ -74,7 +115,7 @@ export default function GastoDiario({ className = '', fecha }) {
           <ol className="mt-4 flex flex-wrap gap-y-2">
             {dias.map((d) => {
               const nivel = nivelDeGasto(d.total);
-              const esHoy = d.dia === hoy.getDate();
+              const esHoy = esMesActual && d.dia === hoy.getDate();
               const texto = `${d.dia} de ${nombreMes}${esHoy ? ' (hoy)' : ''}: ${formateaMoneda(
                 d.total
               )}, ${nivel.label}`;

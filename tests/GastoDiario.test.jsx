@@ -98,7 +98,7 @@ describe('GastoDiario (vista)', () => {
 
     const dia1 = await screen.findByLabelText(/^1 de Diciembre: /);
     expect(dia1.getAttribute('data-nivel')).toBe('alto');
-    expect(screen.getAllByRole('button')).toHaveLength(31);
+    expect(screen.getAllByRole('button', { name: /^\d+ de Diciembre/ })).toHaveLength(31);
     expect(screen.getByLabelText(/^31 de Diciembre: /).getAttribute('data-nivel')).toBe(
       'sin-gasto'
     );
@@ -124,6 +124,45 @@ describe('GastoDiario (vista)', () => {
     expect(screen.queryByTestId('detalle-dia')).toBeNull();
   });
 
+  it('navega entre meses y vuelve al mes actual', async () => {
+    axios.get.mockImplementation((url, { params }) =>
+      Promise.resolve({
+        data: {
+          total_pages: 1,
+          items:
+            params.fecha_inicio === '2026-11-01'
+              ? [{ ...mov(1, 5, 120000, 2), fecha: '2026-11-05' }]
+              : [],
+        },
+      })
+    );
+    render(<GastoDiario fecha={hoy} />);
+    await screen.findByLabelText(/^1 de Diciembre/);
+    expect(screen.getByLabelText('Mes siguiente').disabled).toBe(true);
+    expect(screen.queryByText('Mes actual')).toBeNull();
+
+    fireEvent.click(screen.getByLabelText('Mes anterior'));
+    const dia5 = await screen.findByLabelText(/^5 de Noviembre: /);
+    expect(dia5.getAttribute('data-nivel')).toBe('alto');
+    expect(screen.getAllByRole('button', { name: /de Noviembre/ })).toHaveLength(30);
+    expect(screen.queryByLabelText(/\(hoy\)/)).toBeNull();
+    expect(axios.get.mock.calls.at(-1)[1].params.fecha_fin).toBe('2026-11-30');
+    expect(screen.getByLabelText('Mes siguiente').disabled).toBe(false);
+
+    fireEvent.click(screen.getByText('Mes actual'));
+    await screen.findByLabelText(/^2 de Diciembre \(hoy\)/);
+    expect(screen.getByLabelText('Mes siguiente').disabled).toBe(true);
+  });
+
+  it('cruza el limite de anio hacia atras', async () => {
+    axios.get.mockResolvedValue({ data: { total_pages: 1, items: [] } });
+    render(<GastoDiario fecha={new Date(2027, 0, 10)} />);
+    await screen.findByLabelText(/^1 de Enero/);
+    fireEvent.click(screen.getByLabelText('Mes anterior'));
+    await screen.findByLabelText(/^31 de Diciembre: /);
+    expect(screen.getByText(/Diciembre 2026/)).toBeTruthy();
+  });
+
   it('acepta la API sin paginacion y descarta otros meses', async () => {
     axios.get.mockResolvedValue({
       data: [mov(1, 1, 70000, 2), { ...mov(2, 1, 999999, 2), fecha: '2026-11-01' }],
@@ -141,7 +180,7 @@ describe('GastoDiario (vista)', () => {
     render(<GastoDiario fecha={hoy} />);
 
     await screen.findByText('Error al cargar el gasto diario.');
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: /^\d+ de / })).toHaveLength(0);
     console.error.mockRestore();
   });
 
@@ -151,7 +190,7 @@ describe('GastoDiario (vista)', () => {
     render(<GastoDiario fecha={hoy} />);
 
     await screen.findByText('Error al cargar el gasto diario.');
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: /^\d+ de / })).toHaveLength(0);
     console.error.mockRestore();
   });
 });
