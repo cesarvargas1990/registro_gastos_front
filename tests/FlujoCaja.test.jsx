@@ -49,8 +49,9 @@ describe('FlujoCaja', () => {
 
     fireEvent.click(screen.getByLabelText('Casa Noviembre seleccionado'));
     // posible = 5000 + 1000 - 400 - 300 (proyección) = 5300.8; dif = -4699.2
+    // Node 18 conserva el decimal (5.300,8); Node 20+ lo redondea (5.301).
     await waitFor(() =>
-      expect(screen.getByTestId('posible_gran_total').textContent).toMatch(/5\.301/)
+      expect(screen.getByTestId('posible_gran_total').textContent).toMatch(/5\.30(1|0,8)/)
     );
     expect(screen.getByTestId('dif_meta').textContent).toMatch(/4\.699/);
     expect(screen.getByTestId('dif_meta').className).toMatch(/text-red-600/);
