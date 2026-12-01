@@ -124,6 +124,27 @@ describe('GastoDiario (vista)', () => {
     expect(screen.queryByTestId('detalle-dia')).toBeNull();
   });
 
+  it('acepta la API sin paginacion y descarta otros meses', async () => {
+    axios.get.mockResolvedValue({
+      data: [mov(1, 1, 70000, 2), { ...mov(2, 1, 999999, 2), fecha: '2026-11-01' }],
+    });
+    render(<GastoDiario fecha={hoy} />);
+
+    const dia1 = await screen.findByLabelText(/^1 de Diciembre: /);
+    expect(dia1.getAttribute('data-nivel')).toBe('moderado');
+    expect(axios.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('no pinta dias en verde ante una respuesta desconocida', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    axios.get.mockResolvedValue({ data: '<html></html>' });
+    render(<GastoDiario fecha={hoy} />);
+
+    await screen.findByText('Error al cargar el gasto diario.');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    console.error.mockRestore();
+  });
+
   it('no pinta dias en verde si falla la carga', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     axios.get.mockRejectedValue(new Error('sin red'));

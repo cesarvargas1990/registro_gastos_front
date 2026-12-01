@@ -13,7 +13,11 @@ const cargarMovimientos = async (rango) => {
     const response = await axios.get(`${API_BASE}/movimientos`, {
       params: { ...rango, page, per_page: 100 },
     });
-    items.push(...(response.data?.items || []));
+    // La API sin paginacion ignora los filtros y devuelve la lista completa.
+    if (Array.isArray(response.data)) return response.data;
+    // Una respuesta desconocida no debe pintar el mes en verde.
+    if (!Array.isArray(response.data?.items)) throw new Error('Respuesta de movimientos inválida');
+    items.push(...response.data.items);
     totalPages = response.data?.total_pages || 0;
     page += 1;
   } while (page <= totalPages);
