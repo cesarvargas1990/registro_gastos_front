@@ -101,9 +101,9 @@ export default function MesesTable() {
     }
   };
 
-  const agregarMes = (e) => {
+  const agregarMes = async (e) => {
     e.preventDefault();
-    enviar(
+    await enviar(
       '/meses',
       {
         anio,
@@ -118,8 +118,8 @@ export default function MesesTable() {
     );
   };
 
-  const clonarAnio = () =>
-    enviar(
+  const clonarAnio = async () =>
+    await enviar(
       '/meses/clonar',
       { anio_origen: anio - 1, anio_destino: anio },
       (data) => `Clonados ${data?.meses ?? 0} meses y ${data?.gastos_fijos ?? 0} gastos fijos.`,
