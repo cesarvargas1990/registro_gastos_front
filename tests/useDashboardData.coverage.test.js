@@ -70,7 +70,9 @@ describe('useDashboardData coverage', () => {
   });
 
   it('calcula saldo tras meta como acumulado de disponible gastos hasta el mes actual', async () => {
-    const mesActual = resultMesActual();
+    // Mes fijo: el acumulado depende de los meses anteriores al actual.
+    const getMonth = jest.spyOn(Date.prototype, 'getMonth').mockReturnValue(4);
+    const mesActual = 'Mayo';
     const mesesPrevios = ['Enero', 'Febrero', 'Marzo', 'Abril'].filter((mes) => mes !== mesActual);
     setGetJsonImplementation({
       '/resumen-mensual': () => Promise.resolve([{ Mes: mesActual, Pendiente_gastoFijo: 379900 }]),
@@ -102,6 +104,7 @@ describe('useDashboardData coverage', () => {
     expect(
       result.current.resumenRealVsEstimado.find((row) => row.mes === mesActual).disp_desp_cump_meta
     ).toBeCloseTo(-6524367.2);
+    getMonth.mockRestore();
   });
 
   it('expone indicadoresDerivados vacio si dashboard-dinamico no trae datos', async () => {

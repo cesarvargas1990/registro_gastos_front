@@ -112,6 +112,8 @@ describe('EstimadoVsRealSection', () => {
   });
 
   it('calcula y muestra los totales en el pie de tabla', () => {
+    // Un mes sin fila, para que las columnas "solo mes actual" sumen 0.
+    const getMonth = jest.spyOn(Date.prototype, 'getMonth').mockReturnValue(11);
     const resumenRealVsEstimado = [
       {
         mes: 'Enero',
@@ -160,6 +162,7 @@ describe('EstimadoVsRealSection', () => {
     expect(celdasTotales[6].textContent).toBe(formatCurrency(0));
     expect(celdasTotales[11].textContent).toBe(formatCurrency(650));
     expect(celdasTotales[12].textContent).toBe(formatCurrency(2400));
+    getMonth.mockRestore();
   });
 
   it('no resalta en verde cuando ningun disp_desp_cump_meta es positivo', () => {
