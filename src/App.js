@@ -6,6 +6,7 @@ import Dashboard from './Dashboard.jsx';
 import GastosForm from './GastosForm.jsx';
 import FlujoCaja from './FlujoCaja.jsx';
 import Login from './Login.jsx';
+import { clearAuthToken, getAuthToken } from './utils/api.js';
 import {
   FaCalendarAlt,
   FaHome,
@@ -22,11 +23,11 @@ function App() {
   const [vista, setVista] = useState('dashboard');
 
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    return !!localStorage.getItem('authToken');
+    return !!getAuthToken();
   });
 
   const handleLogout = () => {
-    localStorage.removeItem('authToken');
+    clearAuthToken();
     setIsLoggedIn(false);
   };
   if (!isLoggedIn) return <Login onLogin={() => setIsLoggedIn(true)} />;

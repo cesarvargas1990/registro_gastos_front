@@ -3,7 +3,18 @@ import axios from 'axios';
 const LOCAL_API_BASE = '//localhost:5000';
 const REMOTE_API_BASE = '//147.93.1.252:5000';
 
+// Además de su propio puerto, la app se publica bajo esta ruta de otro sitio.
+const SUBRUTA = '/regastos';
+
+const enSubruta = () =>
+  typeof window !== 'undefined' &&
+  (window.location.pathname === SUBRUTA || window.location.pathname.startsWith(`${SUBRUTA}/`));
+
 const resolveApiBase = () => {
+  // El servidor web reenvía /regastos/api a la API. Debe ser una URL completa:
+  // axios le antepondría baseURL otra vez a una ruta que empiece por "/".
+  if (enSubruta()) return `${window.location.origin}${SUBRUTA}/api`;
+
   if (typeof window !== 'undefined') {
     const { hostname } = window.location;
 
@@ -26,7 +37,8 @@ const resolveApiBase = () => {
 
 export const API_BASE = resolveApiBase();
 
-const AUTH_TOKEN_KEY = 'authToken';
+// Bajo la subruta, el almacenamiento se comparte con las otras apps del dominio.
+const AUTH_TOKEN_KEY = enSubruta() ? 'regastos.authToken' : 'authToken';
 
 axios.defaults.baseURL = API_BASE;
 
