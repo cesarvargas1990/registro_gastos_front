@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import ChartsSection from '../src/components/dashboard/ChartsSection.jsx';
+jest.mock('../src/utils/api.js', () => ({ getJson: jest.fn(() => Promise.resolve([])) }));
 jest.mock('react-chartjs-2', () => ({
   Bar: () => <div>Bar chart mock</div>,
   Line: () => <div>Line chart mock</div>,

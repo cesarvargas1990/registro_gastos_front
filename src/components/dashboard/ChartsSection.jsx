@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bar, Line } from 'react-chartjs-2';
 import { FaChartBar, FaChartLine } from 'react-icons/fa';
+import { getJson } from '../../utils/api.js';
 
 const axisColor = '#23315f';
 const gridColor = 'rgba(148, 163, 184, 0.18)';
@@ -47,7 +48,42 @@ const chartOptions = {
   scales: commonScales,
 };
 
+// El año en curso llega del dashboard; los demás se consultan al escogerlos.
+function useResumenPorAnio(resumenActual) {
+  const anioActual = new Date().getFullYear();
+  const [anio, setAnio] = useState(anioActual);
+  const [anios, setAnios] = useState([anioActual]);
+  const [otro, setOtro] = useState({ anio: null, filas: [] });
+
+  useEffect(() => {
+    getJson('/anios-movimientos')
+      .then((data) => {
+        const todos = new Set([anioActual, ...(data || []).map((item) => Number(item.anio))]);
+        setAnios([...todos].sort((a, b) => b - a));
+      })
+      .catch((err) => console.error('Error al obtener los años', err));
+  }, [anioActual]);
+
+  useEffect(() => {
+    if (anio === anioActual) return undefined;
+    let vigente = true;
+    getJson('/resumen-gastos', { params: { anio } })
+      .then((filas) => vigente && setOtro({ anio, filas: filas || [] }))
+      .catch((err) => console.error('Error al obtener el año escogido', err));
+    return () => {
+      vigente = false;
+    };
+  }, [anio, anioActual]);
+
+  let filas = resumenActual;
+  if (anio !== anioActual) filas = otro.anio === anio ? otro.filas : [];
+
+  return { anio, setAnio, anios, filas };
+}
+
 export default function ChartsSection({ resumenMensual, resumenGastos }) {
+  const { anio, setAnio, anios, filas } = useResumenPorAnio(resumenGastos);
+
   return (
     <section className="grid grid-cols-1 gap-5 xl:grid-cols-[0.9fr_1.1fr]">
       <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_18px_45px_rgba(15,23,42,0.08)]">
@@ -93,15 +129,27 @@ export default function ChartsSection({ resumenMensual, resumenGastos }) {
             </span>
             Ahorros y Estimaciones
           </h2>
+          <select
+            aria-label="Año de ahorros y estimaciones"
+            className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
+            value={anio}
+            onChange={(e) => setAnio(Number(e.target.value))}
+          >
+            {anios.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="h-72">
           <Line
             data={{
-              labels: resumenGastos.map((r) => r.mes),
+              labels: filas.map((r) => r.mes),
               datasets: [
                 {
                   label: 'Meta Ahorro',
-                  data: resumenGastos.map((r) => r.meta_ahorro),
+                  data: filas.map((r) => r.meta_ahorro),
                   borderColor: '#10b981',
                   backgroundColor: '#10b981',
                   pointRadius: 3,
@@ -110,7 +158,7 @@ export default function ChartsSection({ resumenMensual, resumenGastos }) {
                 },
                 {
                   label: 'Disponible Estimado Cuentas Gestion',
-                  data: resumenGastos.map((r) => r.disponible_estimado_cubriendo_gastos),
+                  data: filas.map((r) => r.disponible_estimado_cubriendo_gastos),
                   borderColor: '#8b5cf6',
                   backgroundColor: '#8b5cf6',
                   pointRadius: 3,
@@ -119,7 +167,7 @@ export default function ChartsSection({ resumenMensual, resumenGastos }) {
                 },
                 {
                   label: 'Disponible Estimado Sin Contar Gestion',
-                  data: resumenGastos.map((r) => r.disponible_estimado_sin_cubrir_gastos),
+                  data: filas.map((r) => r.disponible_estimado_sin_cubrir_gastos),
                   borderColor: '#2563eb',
                   backgroundColor: '#2563eb',
                   pointRadius: 3,
