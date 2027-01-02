@@ -119,14 +119,6 @@ export default function MesesTable() {
     );
   };
 
-  const clonarAnio = async () =>
-    await enviar(
-      '/meses/clonar',
-      { anio_origen: anio - 1, anio_destino: anio },
-      (data) => `Clonados ${data?.meses ?? 0} meses y ${data?.gastos_fijos ?? 0} gastos fijos.`,
-      'Error al clonar el año.'
-    );
-
   const actualizarCampo = (index, field, value) => {
     setMeses((prev) => {
       const updated = [...prev];
@@ -223,14 +215,6 @@ export default function MesesTable() {
             ))}
           </select>
         </label>
-        <button
-          type="button"
-          onClick={clonarAnio}
-          disabled={guardando}
-          className="h-10 rounded-lg bg-blue-50 px-4 text-sm font-bold text-blue-600 transition hover:bg-blue-100"
-        >
-          Clonar {anio - 1} en {anio}
-        </button>
         <button
           type="button"
           onClick={() => setMostrarNuevo((visible) => !visible)}

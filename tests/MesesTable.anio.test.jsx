@@ -19,7 +19,7 @@ describe('MesesTable por año', () => {
     axios.post.mockImplementation(() => Promise.resolve({ data: { meses: 12, gastos_fijos: 3 } }));
   });
 
-  it('cambia de año, clona y agrega un mes', async () => {
+  it('cambia de año y agrega un mes, sin botón de clonar', async () => {
     render(<MesesTable />);
 
     fireEvent.change(screen.getByLabelText('Año'), { target: { value: String(siguiente) } });
@@ -27,12 +27,7 @@ describe('MesesTable por año', () => {
       expect(axios.get).toHaveBeenCalledWith(expect.stringContaining(`/meses?anio=${siguiente}`))
     );
 
-    fireEvent.click(screen.getByText(`Clonar ${siguiente - 1} en ${siguiente}`));
-    expect(await screen.findByText('Clonados 12 meses y 3 gastos fijos.')).toBeInTheDocument();
-    expect(axios.post).toHaveBeenCalledWith(expect.stringContaining('/meses/clonar'), {
-      anio_origen: siguiente - 1,
-      anio_destino: siguiente,
-    });
+    expect(screen.queryByText(/clonar/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Nuevo mes'));
     fireEvent.change(screen.getByLabelText('Mes nuevo'), { target: { value: '3' } });
