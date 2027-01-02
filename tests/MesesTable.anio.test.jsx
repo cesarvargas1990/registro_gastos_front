@@ -16,10 +16,9 @@ const siguiente = new Date().getFullYear() + 1;
 describe('MesesTable por año', () => {
   beforeEach(() => {
     axios.get.mockImplementation(() => Promise.resolve({ data: [] }));
-    axios.post.mockImplementation(() => Promise.resolve({ data: { meses: 12, gastos_fijos: 3 } }));
   });
 
-  it('cambia de año y agrega un mes, sin botón de clonar', async () => {
+  it('cambia de año sin ofrecer clonar ni crear meses', async () => {
     render(<MesesTable />);
 
     fireEvent.change(screen.getByLabelText('Año'), { target: { value: String(siguiente) } });
@@ -27,30 +26,7 @@ describe('MesesTable por año', () => {
       expect(axios.get).toHaveBeenCalledWith(expect.stringContaining(`/meses?anio=${siguiente}`))
     );
 
-    expect(screen.queryByText(/clonar/i)).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('Nuevo mes'));
-    fireEvent.change(screen.getByLabelText('Mes nuevo'), { target: { value: '3' } });
-    fireEvent.change(screen.getByLabelText('Meta Ahorro nuevo'), { target: { value: '500' } });
-    fireEvent.click(screen.getByText('Agregar mes'));
-    expect(await screen.findByText('Mes agregado.')).toBeInTheDocument();
-    expect(axios.post).toHaveBeenLastCalledWith(expect.stringContaining('/meses'), {
-      anio: siguiente,
-      numero_mes: 3,
-      nombre: 'Marzo',
-      meta_ahorro: 500,
-      ingreso_neto: 0,
-      estimado_gastos_fijos: 0,
-    });
-  });
-
-  it('muestra el error del servidor al agregar', async () => {
-    axios.post.mockImplementation(() =>
-      Promise.reject({ response: { data: { error: 'Ese mes ya existe en el año' } } })
-    );
-    render(<MesesTable />);
-    fireEvent.click(screen.getByText('Nuevo mes'));
-    fireEvent.click(screen.getByText('Agregar mes'));
-    expect(await screen.findByText('Ese mes ya existe en el año')).toBeInTheDocument();
+    expect(screen.getByText(`Meses del Año ${siguiente}`)).toBeInTheDocument();
+    expect(screen.queryByText(/clonar|nuevo mes|agregar mes/i)).not.toBeInTheDocument();
   });
 });

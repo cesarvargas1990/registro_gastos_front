@@ -3,7 +3,6 @@ import axios from 'axios';
 import { formatCurrency } from './utils/format';
 import { API_BASE } from './utils/api';
 import Ayuda from './components/Ayuda';
-import { MESES, obtenerMesNombre } from './utils/meses';
 
 const pageClass = 'min-h-screen px-4 pb-8 pt-20 text-slate-950 md:ml-60 md:px-8 md:pt-8';
 const numberInputClass =
@@ -26,15 +25,6 @@ export default function MesesTable() {
 
   const anioActual = new Date().getFullYear();
   const [anio, setAnio] = useState(anioActual);
-  const [nuevo, setNuevo] = useState({
-    numero_mes: '1',
-    meta_ahorro: '',
-    ingreso_neto: '',
-    estimado_gastos_fijos: '',
-  });
-
-  const [mostrarNuevo, setMostrarNuevo] = useState(false);
-
   // Desde el primer año con datos hasta el siguiente, para dejarlo preparado.
   const opcionesAnio = Array.from({ length: anioActual + 2 - 2025 }, (_, i) => 2025 + i);
 
@@ -85,39 +75,6 @@ export default function MesesTable() {
     cargarMeses();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anio]);
-
-  const enviar = async (url, body, exito, fallo) => {
-    setMensaje('');
-    setError('');
-    setGuardando(true);
-    try {
-      const response = await axios.post(`${API_BASE}${url}`, body);
-      cargarMeses();
-      setMensaje(exito(response?.data));
-    } catch (err) {
-      console.error(fallo, err);
-      setError(err.response?.data?.error || fallo);
-    } finally {
-      setGuardando(false);
-    }
-  };
-
-  const agregarMes = async (e) => {
-    e.preventDefault();
-    await enviar(
-      '/meses',
-      {
-        anio,
-        numero_mes: Number(nuevo.numero_mes),
-        nombre: obtenerMesNombre(Number(nuevo.numero_mes)),
-        meta_ahorro: parseNumber(nuevo.meta_ahorro) ?? 0,
-        ingreso_neto: parseNumber(nuevo.ingreso_neto) ?? 0,
-        estimado_gastos_fijos: parseNumber(nuevo.estimado_gastos_fijos) ?? 0,
-      },
-      () => 'Mes agregado.',
-      'Error al agregar el mes.'
-    );
-  };
 
   const actualizarCampo = (index, field, value) => {
     setMeses((prev) => {
@@ -215,55 +172,7 @@ export default function MesesTable() {
             ))}
           </select>
         </label>
-        <button
-          type="button"
-          onClick={() => setMostrarNuevo((visible) => !visible)}
-          aria-expanded={mostrarNuevo}
-          className="h-10 rounded-lg bg-slate-100 px-4 text-sm font-bold text-slate-600 transition hover:bg-slate-200"
-        >
-          {mostrarNuevo ? 'Ocultar formulario' : 'Nuevo mes'}
-        </button>
       </div>
-
-      {mostrarNuevo && (
-        <form
-          onSubmit={agregarMes}
-          className="mb-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm md:grid-cols-5"
-        >
-          <select
-            aria-label="Mes nuevo"
-            className={numberInputClass}
-            value={nuevo.numero_mes}
-            onChange={(e) => setNuevo({ ...nuevo, numero_mes: e.target.value })}
-          >
-            {MESES.map((nombre, i) => (
-              <option key={nombre} value={i + 1}>
-                {nombre}
-              </option>
-            ))}
-          </select>
-          {columnas
-            .filter((col) => col.editable)
-            .map((col) => (
-              <input
-                key={col.field}
-                type="number"
-                aria-label={`${col.label} nuevo`}
-                placeholder={col.label}
-                className={numberInputClass}
-                value={nuevo[col.field]}
-                onChange={(e) => setNuevo({ ...nuevo, [col.field]: e.target.value })}
-              />
-            ))}
-          <button
-            type="submit"
-            disabled={guardando}
-            className="h-10 rounded-lg bg-teal-500 px-4 text-sm font-bold text-white transition hover:bg-teal-600"
-          >
-            Agregar mes
-          </button>
-        </form>
-      )}
 
       <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-end">
         {mensaje && (
