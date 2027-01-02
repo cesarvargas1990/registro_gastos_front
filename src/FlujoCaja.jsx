@@ -4,6 +4,7 @@ import { API_BASE } from './utils/api';
 import { FaBullseye, FaChartLine, FaCoins, FaHourglassHalf, FaPiggyBank } from 'react-icons/fa';
 import { formatCurrency } from './utils/format';
 import GastoDiario from './components/flujoCaja/GastoDiario.jsx';
+import Ayuda from './components/Ayuda';
 import {
   calcularIndicadores,
   totalDineroEntra,
@@ -313,6 +314,42 @@ export default function FlujoCaja() {
           {error}
         </p>
       )}
+
+      <Ayuda titulo="¿Qué se configura aquí y qué significa cada cifra?">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <b>Meta</b>: cuánto dinero quieres llegar a tener. La escribes tú.
+          </li>
+          <li>
+            <b>Actual cuenta bolsillo</b>: se calcula solo con tus movimientos.
+          </li>
+          <li>
+            <b>Dinero entra</b>: lo que esperas recibir (quincenas, deudas que te pagan).
+          </li>
+          <li>
+            <b>Proyección gastos</b>: gastos que ya sabes que vendrán.
+          </li>
+          <li>
+            <b>Gastos fijos</b>: marca los que vas a pagar para que se resten.
+          </li>
+        </ul>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <b>Falta meta total</b>: meta menos lo que tienes.
+          </li>
+          <li>
+            <b>Posible gran total</b>: lo que tienes, más lo que entra, menos gastos fijos marcados
+            y proyección.
+          </li>
+          <li>
+            <b>Dif meta / Bolsa</b>: posible gran total menos la meta.
+          </li>
+          <li>
+            <b>A 3 y a 4 meses</b>: cuánto ahorrar por mes para cubrir lo que falta.
+          </li>
+        </ul>
+        <p>Todo se guarda solo al editar.</p>
+      </Ayuda>
 
       <section className={cardClass}>
         <h3 className="mb-4 text-lg font-black text-[#061640]">Indicadores</h3>

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { formatCurrency } from './utils/format';
 import { API_BASE } from './utils/api';
+import Ayuda from './components/Ayuda';
 import { MESES, obtenerMesNombre } from './utils/meses';
 
 const pageClass = 'min-h-screen px-4 pb-8 pt-20 text-slate-950 md:ml-60 md:px-8 md:pt-8';
@@ -187,6 +188,22 @@ export default function MesesTable() {
           {guardando ? 'Guardando...' : 'Guardar cambios'}
         </button>
       </header>
+
+      <Ayuda>
+        <p>Tu plan de cada mes. Cambia los valores y guárdalos con el botón de abajo.</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <b>Meta Ahorro</b>: cuánto quieres guardar ese mes.
+          </li>
+          <li>
+            <b>Ingreso Neto</b>: cuánto esperas recibir, ya con descuentos (tu sueldo libre).
+          </li>
+          <li>
+            <b>Estimado Gastos Fijos</b>: cuánto calculas que suman tus pagos repetidos del mes.
+          </li>
+        </ul>
+        <p>El Inicio compara este plan con lo que realmente registras.</p>
+      </Ayuda>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 text-sm font-bold text-slate-600">

@@ -49,7 +49,9 @@ export default function MovimientosTipoPieSection() {
     getJson('/categorias')
       .then((data) => {
         setCategorias(data || []);
-        const categoriaGasto = data?.find((item) => item.nombre?.toLowerCase() === 'gasto');
+        const categoriaGasto =
+          data?.find((item) => item.codigo === 'gasto') ||
+          data?.find((item) => item.nombre?.toLowerCase() === 'gasto');
         if (categoriaGasto) {
           setCategoriaId(String(categoriaGasto.id));
         } else if (data?.length) {

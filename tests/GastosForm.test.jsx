@@ -191,7 +191,7 @@ describe('GastosForm', () => {
     fireEvent.click(screen.getByText(/guardar/i));
 
     expect(
-      await screen.findByText(/no se encontró la categoría retiro bolsillo objetivo25y26/i)
+      await screen.findByText(/no tienes una categoría para sacar del ahorro/i)
     ).toBeInTheDocument();
     expect(axios.post).not.toHaveBeenCalled();
   });

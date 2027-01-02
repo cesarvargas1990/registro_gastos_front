@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { API_BASE } from './utils/api';
+import Ayuda from './components/Ayuda';
 
 const pageClass = 'min-h-screen px-4 pb-8 pt-20 text-slate-950 md:ml-60 md:px-8 md:pt-8';
 const inputClass =
@@ -132,13 +133,22 @@ export default function GastosFijosTable() {
     <main className={pageClass}>
       <header className="mb-6">
         <p className="text-xs font-bold uppercase tracking-wide text-teal-600">Presupuesto</p>
-        <h2 className="mt-1 text-3xl font-black tracking-normal text-[#061640]">
-          Gastos Fijos (Categoría 9)
-        </h2>
+        <h2 className="mt-1 text-3xl font-black tracking-normal text-[#061640]">Gastos Fijos</h2>
         <p className="mt-1 text-sm font-medium text-slate-400">
           Administra los gastos recurrentes del año.
         </p>
       </header>
+
+      <Ayuda>
+        <p>
+          Los pagos que se repiten <b>todos los meses</b>: arriendo, internet, cuotas,
+          suscripciones, gimnasio.
+        </p>
+        <p>
+          Escribe el nombre y el valor de un mes, y pulsa <b>Agregar</b>. Cuando pagues uno, márcalo
+          en <b>Inicio → Resumen de Gastos Fijos</b>: queda registrado como movimiento.
+        </p>
+      </Ayuda>
 
       <form
         onSubmit={agregarGasto}

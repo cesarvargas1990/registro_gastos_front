@@ -1,9 +1,13 @@
-// Mismos ids de categoria que usa la API en sus reportes.
-export const CATEGORIA_GASTO = 2;
-export const CATEGORIA_RETIRO_BOLSILLO = 4;
-export const CATEGORIA_GASTO_VIAJE = 12;
+// Papel de cada categoría. Cada usuario tiene sus propios ids, por eso se usa el
+// código; los ids solo respaldan respuestas antiguas sin "codigo_categoria".
+const PAPEL_POR_ID = { 2: 'gasto', 4: 'retiro_ahorro', 12: 'viaje' };
+const PAPELES_GASTO = ['gasto', 'viaje'];
+const RETIRO = 'retiro_ahorro';
 
-const CATEGORIAS_GASTO = [CATEGORIA_GASTO, CATEGORIA_GASTO_VIAJE];
+const papelDe = (mov) =>
+  mov.codigo_categoria !== undefined
+    ? mov.codigo_categoria
+    : PAPEL_POR_ID[Number(mov.categoria_id)];
 
 // Ordenados de menor a mayor: cada dia toma el primer nivel cuyo tope no supera.
 export const NIVELES = [
@@ -53,8 +57,8 @@ export const calcularGastoDiario = (movimientos, anio, mes) => {
   }));
 
   const delMes = movimientos.flatMap((mov) => {
-    const categoria = Number(mov.categoria_id);
-    if (!CATEGORIAS_GASTO.includes(categoria) && categoria !== CATEGORIA_RETIRO_BOLSILLO) {
+    const categoria = papelDe(mov);
+    if (!PAPELES_GASTO.includes(categoria) && categoria !== RETIRO) {
       return [];
     }
     // La API envia fechas sin hora a medianoche GMT.
@@ -65,14 +69,14 @@ export const calcularGastoDiario = (movimientos, anio, mes) => {
 
   const gastosPorEmparejar = new Map();
   delMes.forEach(({ mov, categoria, dia }) => {
-    if (categoria === CATEGORIA_RETIRO_BOLSILLO) return;
+    if (categoria === RETIRO) return;
     const clave = claveMovimiento(mov, dia);
     gastosPorEmparejar.set(clave, (gastosPorEmparejar.get(clave) || 0) + 1);
   });
 
   delMes.forEach(({ mov, categoria, dia }) => {
     let yaContado = false;
-    if (categoria === CATEGORIA_RETIRO_BOLSILLO) {
+    if (categoria === RETIRO) {
       const clave = claveMovimiento(mov, dia);
       const pendientes = gastosPorEmparejar.get(clave) || 0;
       if (pendientes > 0) {

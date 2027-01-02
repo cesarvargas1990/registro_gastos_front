@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import FiltroCategorias from './FiltroCategorias';
+import NuevaCategoria from './components/NuevaCategoria';
+import Ayuda from './components/Ayuda';
+import { ayudaCategoria } from './utils/categorias';
 import { API_BASE } from './utils/api';
 
 const pageClass =
@@ -26,6 +29,7 @@ export default function GastosForm({ modoModal = false, gastoInicial, onClose, o
   const [tipoMovimientoId, setTipoMovimientoId] = useState('');
   const [tiposMovimiento, setTiposMovimiento] = useState([]);
   const [categorias, setCategorias] = useState([]);
+  const [categoriasCargadas, setCategoriasCargadas] = useState(false);
   const [registrarRetiroBolsillo, setRegistrarRetiroBolsillo] = useState(false);
   const [tipoRetiroBolsilloId, setTipoRetiroBolsilloId] = useState('');
   const [fechaFinalPago, setFechaFinalPago] = useState('');
@@ -52,7 +56,10 @@ export default function GastosForm({ modoModal = false, gastoInicial, onClose, o
 
     axios
       .get(`${API_BASE}/categorias`)
-      .then((response) => setCategorias(response.data || []))
+      .then((response) => {
+        setCategorias(response.data || []);
+        setCategoriasCargadas(true);
+      })
       .catch((err) => console.error('Error cargando categorías:', err));
   }, []);
 
@@ -75,6 +82,17 @@ export default function GastosForm({ modoModal = false, gastoInicial, onClose, o
       setTipoRetiroBolsilloId(tipoAhorroBolsillo.id.toString());
     }
   }, [registrarRetiroBolsillo, tipoRetiroBolsilloId, tiposMovimiento]);
+
+  // Por su papel; el nombre queda como respaldo para respuestas sin "codigo".
+  const categoriaRetiro = () =>
+    categorias.find((item) => item.codigo === 'retiro_ahorro') ||
+    findByNombre(categorias, CATEGORIA_RETIRO_BOLSILLO);
+
+  const usarCategoriaNueva = async (id) => {
+    const response = await axios.get(`${API_BASE}/categorias`);
+    setCategorias(response.data || []);
+    setCategoriaId(String(id));
+  };
 
   const crearPayloadMovimiento = ({
     categoriaMovimientoId,
@@ -101,10 +119,10 @@ export default function GastosForm({ modoModal = false, gastoInicial, onClose, o
     }
 
     if (registrarRetiroBolsillo) {
-      const categoriaRetiroBolsillo = findByNombre(categorias, CATEGORIA_RETIRO_BOLSILLO);
+      const categoriaRetiroBolsillo = categoriaRetiro();
 
       if (!categoriaRetiroBolsillo) {
-        setError(`No se encontró la categoría ${CATEGORIA_RETIRO_BOLSILLO}.`);
+        setError('No tienes una categoría para sacar del ahorro. Créala primero.');
         return;
       }
     }
@@ -121,7 +139,7 @@ export default function GastosForm({ modoModal = false, gastoInicial, onClose, o
         );
       } else {
         if (registrarRetiroBolsillo) {
-          const categoriaRetiroBolsillo = findByNombre(categorias, CATEGORIA_RETIRO_BOLSILLO);
+          const categoriaRetiroBolsillo = categoriaRetiro();
 
           await axios.post(
             `${API_BASE}/movimientos`,
@@ -188,6 +206,16 @@ export default function GastosForm({ modoModal = false, gastoInicial, onClose, o
             {exito}
           </div>
         )}
+        <Ayuda titulo="¿Cómo registro un movimiento?">
+          <p>Escribe qué fue, cuánto, la fecha y escoge la categoría.</p>
+          <p>
+            <b>Gasto desde bolsillo</b>: márcalo si lo pagaste con dinero que tenías ahorrado.
+          </p>
+          <p>
+            <b>Tipo de movimiento</b> (opcional) sirve para ver en qué se va el dinero. La{' '}
+            <b>fecha final de pago</b> es opcional, para deudas o préstamos.
+          </p>
+        </Ayuda>
         <form onSubmit={handleSubmit} className="grid gap-4">
           {!gastoInicial && (
             <label className="flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold text-slate-700">
@@ -240,6 +268,15 @@ export default function GastosForm({ modoModal = false, gastoInicial, onClose, o
             onChange={setCategoriaId}
             className="w-full"
             categorias={categorias}
+          />
+          {ayudaCategoria(categorias.find((c) => String(c.id) === categoriaId)?.codigo) && (
+            <p className="-mt-2 text-xs text-slate-500">
+              {ayudaCategoria(categorias.find((c) => String(c.id) === categoriaId)?.codigo)}
+            </p>
+          )}
+          <NuevaCategoria
+            sinCategorias={categoriasCargadas && categorias.length === 0}
+            onCreada={usarCategoriaNueva}
           />
           <select
             className={`${inputClass} w-full`}

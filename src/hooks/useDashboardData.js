@@ -10,6 +10,10 @@ const baseResumenCategoriasOrder = [
   'Gasto fijo',
   'Gasto',
   'Gastos viaje 2026',
+  // Nombres de las categorías de los usuarios nuevos.
+  'Guardar en ahorro',
+  'Sacar del ahorro',
+  'Gastos de viaje',
   'total_mes',
 ];
 
